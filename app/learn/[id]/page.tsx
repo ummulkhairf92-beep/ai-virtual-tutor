@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, Modality } from '@google/genai';
 
 type Student = { id: number; name: string; tutor_name: string; gender: string };
 type Msg = { role: 'student' | 'tutor'; content: string };
@@ -74,7 +74,6 @@ function LearnContent() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
-  // Video: sirf tab play jab tutor bol raha ho, warna pause
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -203,7 +202,7 @@ function LearnContent() {
       const session = await ai.live.connect({
         model: process.env.NEXT_PUBLIC_GEMINI_LIVE_MODEL || 'gemini-4-live',
         config: {
-          responseModalities: ['AUDIO'],
+          responseModalities: [Modality.AUDIO],
           speechConfig: {
             voiceConfig: { prebuiltVoiceConfig: { voiceName } },
           },
