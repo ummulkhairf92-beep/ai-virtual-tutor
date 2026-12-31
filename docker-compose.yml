@@ -1,0 +1,32 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ai_tutor_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: Syada_Fatima_111
+      MYSQL_DATABASE: ai_tutor
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: ai_tutor_app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
